@@ -3,254 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VAZ Crash 2D v4.0</title>
+<title>VAZ Crash 2D v5.0</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  html, body {
-    width: 100%;
-    height: 100%;
-    background: #0f141a;
-    color: #f1f2f6;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  header {
-    background: #18202a;
-    border-bottom: 2px solid #00a8ff;
-    padding: 10px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 30;
-    flex-shrink: 0;
-  }
-  .logo {
-    font-size: 17px;
-    font-weight: 900;
-    color: #ffffff;
-  }
-  .logo span {
-    color: #00a8ff;
-  }
-  .header-btns {
-    display: flex;
-    gap: 8px;
-  }
-  .btn-top {
-    background: #2f3542;
-    color: #ffffff;
-    border: 1px solid #57606f;
-    padding: 7px 11px;
-    border-radius: 7px;
-    font-weight: 700;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  #game-wrapper {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    overflow: hidden;
-    background: #1e272e;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
-  #menu-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(15, 20, 26, 0.96);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 25;
-  }
-  .version-badge {
-    background: #00a8ff;
-    color: #0f141a;
-    font-weight: 900;
-    font-size: 12px;
-    padding: 5px 14px;
-    border-radius: 20px;
-    margin-bottom: 10px;
-  }
-  #menu-overlay h1 {
-    font-size: 24px;
-    margin-bottom: 8px;
-    text-align: center;
-  }
-  #menu-overlay p {
-    color: #a4b0be;
-    margin-bottom: 18px;
-    text-align: center;
-    max-width: 460px;
-    font-size: 13px;
-  }
-  .car-cards {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 20px;
-    width: 100%;
-  }
-  .car-card {
-    background: #1e272e;
-    border: 2px solid #2f3542;
-    border-radius: 12px;
-    padding: 14px;
-    width: 160px;
-    text-align: center;
-    cursor: pointer;
-  }
-  .car-card.selected {
-    border-color: #00a8ff;
-    background: #26303a;
-  }
-  .car-card h3 {
-    font-size: 15px;
-    margin-bottom: 6px;
-  }
-  .car-card .specs {
-    font-size: 11px;
-    color: #ced6e0;
-    line-height: 1.45;
-  }
-  .btn-play {
-    background: #00a8ff;
-    color: #0f141a;
-    border: none;
-    padding: 14px 52px;
-    font-size: 18px;
-    font-weight: 900;
-    border-radius: 12px;
-    cursor: pointer;
-  }
-  #hud {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    pointer-events: none;
-    z-index: 15;
-  }
-  .hud-box {
-    background: rgba(24, 32, 42, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 8px 12px;
-    border-radius: 10px;
-    pointer-events: auto;
-  }
-  .speedometer {
-    font-size: 20px;
-    font-weight: 900;
-    color: #2ed573;
-  }
-  .rpm-text {
-    font-size: 11px;
-    color: #ffa502;
-    font-weight: 700;
-  }
-  .hud-controls {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    pointer-events: auto;
-  }
-  .hud-btn {
-    background: #2f3542;
-    color: #ffffff;
-    border: 1px solid #57606f;
-    padding: 7px 9px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .hud-btn.active {
-    background: #00a8ff;
-    color: #0f141a;
-    border-color: #00a8ff;
-  }
-  .hud-btn.repair {
-    background: #2ed573;
-    color: #0f141a;
-    border-color: #2ed573;
-  }
-  #pedals {
-    position: absolute;
-    bottom: 16px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    pointer-events: none;
-    z-index: 15;
-  }
-  .pedal {
-    width: 96px;
-    height: 74px;
-    border-radius: 14px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    font-size: 15px;
-    font-weight: 900;
-    color: #ffffff;
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    touch-action: none;
-    cursor: pointer;
-  }
-  .pedal.pressed {
-    transform: scale(0.93);
-    filter: brightness(1.15);
-  }
-  #btn-brake {
-    background: rgba(255, 71, 87, 0.9);
-  }
-  #btn-gas {
-    background: rgba(46, 213, 115, 0.9);
-    color: #0f141a;
-  }
-  .hint-bar {
-    background: rgba(24, 32, 42, 0.8);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    color: #ced6e0;
-    text-align: center;
-    max-width: 200px;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; background: #0f141a; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  header { background: #18202a; border-bottom: 2px solid #a55eea; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
+  .logo { font-size: 16px; font-weight: 900; }
+  .logo span { color: #a55eea; }
+  .btn-top { background: #2f3542; color: #fff; border: 1px solid #57606f; padding: 7px 10px; border-radius: 7px; font-weight: 700; font-size: 12px; }
+  #game-wrapper { position: relative; flex: 1; width: 100%; overflow: hidden; background: #1e272e; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #menu-overlay { position: absolute; inset: 0; background: rgba(15, 20, 26, 0.97); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; z-index: 25; }
+  .badge { background: #a55eea; color: #fff; font-weight: 900; font-size: 12px; padding: 5px 14px; border-radius: 20px; margin-bottom: 10px; }
+  #menu-overlay h1 { font-size: 24px; margin-bottom: 8px; text-align: center; }
+  #menu-overlay p { color: #a4b0be; margin-bottom: 18px; text-align: center; font-size: 13px; max-width: 420px; }
+  .car-cards { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; width: 100%; }
+  .car-card { background: #1e272e; border: 2px solid #2f3542; border-radius: 12px; padding: 14px; width: 158px; text-align: center; }
+  .car-card.selected { border-color: #a55eea; background: #26303a; }
+  .car-card h3 { font-size: 15px; margin-bottom: 6px; }
+  .car-card .specs { font-size: 11px; color: #ced6e0; line-height: 1.45; }
+  .btn-play { background: #a55eea; color: #fff; border: none; padding: 14px 54px; font-size: 18px; font-weight: 900; border-radius: 12px; }
+  #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 15; }
+  .hud-box { background: rgba(24, 32, 42, 0.88); border: 1px solid rgba(255,255,255,0.14); padding: 8px 12px; border-radius: 10px; pointer-events: auto; }
+  .speedometer { font-size: 20px; font-weight: 900; color: #2ed573; }
+  .rpm-text { font-size: 11px; color: #ffa502; font-weight: 700; }
+  .hud-controls { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
+  .hud-btn { background: #2f3542; color: #fff; border: 1px solid #57606f; padding: 7px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+  .hud-btn.active { background: #a55eea; border-color: #a55eea; }
+  .hud-btn.repair { background: #2ed573; color: #0f141a; border-color: #2ed573; }
+  #pedals { position: absolute; bottom: 16px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 15; }
+  .pedal { width: 96px; height: 74px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.25); font-size: 15px; font-weight: 900; color: #fff; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+  .pedal.pressed { transform: scale(0.93); filter: brightness(1.15); }
+  #btn-brake { background: rgba(255, 71, 87, 0.9); }
+  #btn-gas { background: rgba(46, 213, 115, 0.9); color: #0f141a; }
+  .hint-bar { background: rgba(24, 32, 42, 0.8); padding: 6px 10px; border-radius: 8px; font-size: 11px; color: #ced6e0; text-align: center; max-width: 180px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">VAZ <span>BEAM</span> v4.0</div>
-  <div class="header-btns">
-    <button type="button" class="btn-top" id="open-menu-btn">🚗 Авто</button>
-    <button type="button" class="btn-top" id="fullscreen-btn">⛶ Экран</button>
+  <div class="logo">VAZ <span>BEAM</span> v5.0</div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span id="js-status" style="font-size:11px;font-weight:800;color:#ff4757;">JS: WAIT</span>
+    <button type="button" class="btn-top" onclick="openMenu()">🚗 Авто</button>
+    <button type="button" class="btn-top" onclick="toggleFull()">⛶ Экран</button>
   </div>
 </header>
 
@@ -258,20 +54,20 @@
   <canvas id="canvas"></canvas>
 
   <div id="menu-overlay">
-    <div class="version-badge">v4.0 — ПРОВЕРЕНО</div>
+    <div class="badge">v5.0 — ПРЯМОЙ ЗАПУСК</div>
     <h1>Симулятор краш-тестов 2D</h1>
     <p>Мягкий кузов, бьющиеся стёкла, мотор под капотом и перетаскивание «паутинкой» пальцем.</p>
     <div class="car-cards">
-      <div class="car-card selected" data-car="priora">
+      <div class="car-card selected" id="card-priora" onclick="pickCar('priora')">
         <h3>ВАЗ-2170 Приора</h3>
         <div class="specs">Вперёд: <b>200 км/ч</b><br>Назад: <b>56 км/ч</b><br>Лёгкий седан</div>
       </div>
-      <div class="car-card" data-car="niva">
+      <div class="car-card" id="card-niva" onclick="pickCar('niva')">
         <h3>ВАЗ-2121 Нива</h3>
         <div class="specs">Вперёд: <b>200 км/ч</b><br>Назад: <b>56 км/ч</b><br>Внедорожник</div>
       </div>
     </div>
-    <button type="button" class="btn-play" id="start-btn">ИГРАТЬ</button>
+    <button type="button" class="btn-play" onclick="startGame()">ИГРАТЬ</button>
   </div>
 
   <div id="hud">
@@ -280,11 +76,11 @@
       <div class="rpm-text">Мотор: <span id="rpm-val">900</span> об/мин</div>
     </div>
     <div class="hud-controls">
-      <button type="button" class="hud-btn active" data-cam="follow">🎥 Снаружи</button>
-      <button type="button" class="hud-btn" data-cam="hood">🚘 Капот</button>
-      <button type="button" class="hud-btn" data-cam="cabin">💺 Салон</button>
-      <button type="button" class="hud-btn" id="slowmo-btn">⏱️ Слоу-мо</button>
-      <button type="button" class="hud-btn repair" id="repair-btn">🔧 Ремонт</button>
+      <button type="button" class="hud-btn active" id="cam-follow" onclick="setCam('follow')">🎥 Снаружи</button>
+      <button type="button" class="hud-btn" id="cam-hood" onclick="setCam('hood')">🚘 Капот</button>
+      <button type="button" class="hud-btn" id="cam-cabin" onclick="setCam('cabin')">💺 Салон</button>
+      <button type="button" class="hud-btn" id="slowmo-btn" onclick="toggleSlow()">⏱️ Слоу-мо</button>
+      <button type="button" class="hud-btn repair" onclick="repairCar()">🔧 Ремонт</button>
     </div>
   </div>
 
@@ -296,8 +92,27 @@
 </div>
 
 <script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
+var selectedCar = 'priora';
+var cameraMode = 'follow';
+var slowMo = false;
+var keys = { gas: false, brake: false };
+var speedKmh = 0;
+var rpm = 900;
+var wheelAngle = 0;
+var nodes = [];
+var beams = [];
+var glassPanels = [];
+var shards = [];
+var grabNode = null;
+var pointer = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+var camX = 0;
+var camY = 0;
+var GROUND_Y = 360;
+var WALL_X = 3600;
+var BUMPS = Array.of(650, 1050, 1450, 1950, 2500);
+
+var canvas = document.getElementById('canvas');
+var ctx = canvas.getContext('2d');
 
 function resize() {
   canvas.width = canvas.parentElement.clientWidth || window.innerWidth;
@@ -306,24 +121,48 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-let selectedCar = 'priora';
-let cameraMode = 'follow';
-let slowMo = false;
-let keys = { gas: false, brake: false };
-let speedKmh = 0;
-let rpm = 900;
-let wheelAngle = 0;
+function startGame() {
+  document.getElementById('menu-overlay').style.display = 'none';
+  resize();
+}
 
-let nodes = [];
-let beams = [];
-let glassPanels = [];
-let shards = [];
-let grabNode = null;
-let pointer = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+function openMenu() {
+  document.getElementById('menu-overlay').style.display = 'flex';
+}
 
-const GROUND_Y = 360;
-const WALL_X = 3600;
-const BUMPS = Array.of(650, 1050, 1450, 1950, 2500);
+function toggleFull() {
+  var el = document.documentElement;
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+}
+
+function pickCar(type) {
+  selectedCar = type;
+  document.getElementById('card-priora').classList.toggle('selected', type === 'priora');
+  document.getElementById('card-niva').classList.toggle('selected', type === 'niva');
+  buildCar(type);
+}
+
+function setCam(mode) {
+  cameraMode = mode;
+  document.getElementById('cam-follow').classList.toggle('active', mode === 'follow');
+  document.getElementById('cam-hood').classList.toggle('active', mode === 'hood');
+  document.getElementById('cam-cabin').classList.toggle('active', mode === 'cabin');
+}
+
+function toggleSlow() {
+  slowMo = !slowMo;
+  document.getElementById('slowmo-btn').classList.toggle('active', slowMo);
+}
+
+function repairCar() {
+  buildCar(selectedCar);
+}
 
 function buildCar(type) {
   nodes = [];
@@ -333,12 +172,12 @@ function buildCar(type) {
   speedKmh = 0;
   rpm = 900;
 
-  const sx = 220;
-  const niva = (type === 'niva');
-  const hb = niva ? 46 : 38;
-  const hr = niva ? 44 : 36;
+  var sx = 220;
+  var niva = (type === 'niva');
+  var hb = niva ? 46 : 38;
+  var hr = niva ? 44 : 36;
 
-  const pts = Array.of(
+  var pts = Array.of(
     { x: sx - 95, y: GROUND_Y - 26 },
     { x: sx,      y: GROUND_Y - 26 },
     { x: sx + 95, y: GROUND_Y - 26 },
@@ -358,9 +197,9 @@ function buildCar(type) {
   function addB(a, b, s, pl) {
     if (s === undefined) s = 0.85;
     if (pl === undefined) pl = true;
-    const nA = nodes.at(a);
-    const nB = nodes.at(b);
-    const len = Math.hypot(nB.x - nA.x, nB.y - nA.y);
+    var nA = nodes.at(a);
+    var nB = nodes.at(b);
+    var len = Math.hypot(nB.x - nA.x, nB.y - nA.y);
     beams.push({ a: a, b: b, len: len, origLen: len, stiff: s, plastic: pl });
   }
 
@@ -390,23 +229,3 @@ function buildCar(type) {
   addB(9, 5, 0.95, false);
   addB(9, 6, 0.88, false);
 
-  glassPanels = Array.of(
-    { a: 5, b: 8, broken: false },
-    { a: 4, b: 7, broken: false }
-  );
-}
-
-buildCar(selectedCar);
-
-document.querySelectorAll('.car-card').forEach(function(card) {
-  card.addEventListener('click', function() {
-    document.querySelectorAll('.car-card').forEach(function(x) {
-      x.classList.remove('selected');
-    });
-    card.classList.add('selected');
-    selectedCar = card.getAttribute('data-car');
-    buildCar(selectedCar);
-  });
-});
-
-document.getElementById('start-btn').addEventListener('click', function() {
