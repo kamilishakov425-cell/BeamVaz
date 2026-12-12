@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VAZ Crash 2D — Симулятор мягких тел</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  body { background: #0f141a; color: #f1f2f6; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+
+  /* Шапка сайта */
+  header {
+    background: #18202a; border-bottom: 2px solid #ff4757; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 20;
+  }
+  .logo { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; }
+  .logo span { color: #ff4757; }
+  .header-btns { display: flex; gap: 10px; }
+  .btn-top {
+    background: #2f3542; color: #fff; border: 1px solid #57606f; padding: 6px 12px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s;
+  }
+  .btn-top:hover { background: #ff4757; border-color: #ff4757; }
+
+  /* Контейнер игры */
+  #game-wrapper { position: relative; flex: 1; width: 100%; overflow: hidden; background: #1e272e; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  /* Главное меню поверх игры */
+  #menu-overlay {
+    position: absolute; inset: 0; background: rgba(15, 20, 26, 0.92); backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 15;
+  }
+  #menu-overlay h1 { font-size: 32px; margin-bottom: 8px; text-align: center; }
+  #menu-overlay p { color: #a4b0be; margin-bottom: 24px; text-align: center; max-width: 520px; font-size: 14px; }
+  .car-cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .car-card {
+    background: #1e272e; border: 2px solid #2f3542; border-radius: 12px; padding: 18px; width: 230px;
+    cursor: pointer; transition: 0.2s; text-align: center;
+  }
+  .car-card:hover, .car-card.selected { border-color: #ff4757; transform: translateY(-4px); background: #252f38; }
+  .car-card h3 { font-size: 18px; margin-bottom: 6px; color: #fff; }
+  .car-card .specs { font-size: 12px; color: #ced6e0; line-height: 1.5; }
+  .btn-play {
+    background: #ff4757; color: #fff; border: none; padding: 14px 42px; font-size: 18px;
+    font-weight: 800; border-radius: 10px; cursor: pointer; box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+  }
+  .btn-play:hover { background: #ff6b81; }
+
+  /* Панель приборов и кнопок в игре */
+  #hud {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10;
+  }
+  .hud-box {
+    background: rgba(24, 32, 42, 0.85); border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 14px; border-radius: 10px; pointer-events: auto;
+  }
+  .speedometer { font-size: 24px; font-weight: 900; color: #2ed573; }
+  .rpm-text { font-size: 12px; color: #ffa502; font-weight: 700; }
+  .hud-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .hud-btn {
+    background: #2f3542; color: #fff; border: 1px solid #57606f; padding: 7px 10px;
+    border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .hud-btn.active { background: #1e90ff; border-color: #1e90ff; }
+  .hud-btn.repair { background: #2ed573; color: #0f141a; border-color: #2ed573; }
+
+  /* Педали управления снизу */
+  #pedals {
+    position: absolute; bottom: 18px; left: 18px; right: 18px;
+    display: flex; justify-content: space-between; pointer-events: none; z-index: 10;
+  }
+  .pedal-group { display: flex; gap: 12px; pointer-events: auto; }
+  .pedal {
+    width: 95px; height: 75px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);
+    font-size: 16px; font-weight: 900; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4); transition: transform 0.05s;
+  }
+  .pedal:active, .pedal.pressed { transform: scale(0.94); }
+  #btn-brake { background: rgba(255, 71, 87, 0.85); }
+  #btn-gas { background: rgba(46, 213, 115, 0.85); color: #0f141a; }
+  .hint-bar {
+    background: rgba(24, 32, 42, 0.8); padding: 6px 12px; border-radius: 8px;
+    font-size: 12px; color: #ced6e0; align-self: flex-end; pointer-events: none;
+  }
+  @media (max-width: 650px) { .hint-bar { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">VAZ <span>BEAM</span> 2D</div>
+  <div class="header-btns">
+    <button class="btn-top" id="open-menu-btn">🚗 Выбор авто</button>
+    <button class="btn-top" id="fullscreen-btn">⛶ На весь экран</button>
+  </div>
+</header>
+
+<div id="game-wrapper">
+  <canvas id="canvas"></canvas>
+
+  <!-- Меню -->
+  <div id="menu-overlay">
+    <h1>Симулятор краш-тестов 2D</h1>
+    <p>Мягкий кузов, бьющиеся стёкла, мотор под капотом и перетаскивание узлов «паутинкой» мышью или пальцем.</p>
+    <div class="car-cards">
+      <div class="car-card selected" data-car="priora">
+        <h3>ВАЗ-2170 Приора</h3>
+        <div class="specs">
+          Макс. вперёд: <b>200 км/ч</b><br>
+          Макс. назад: <b>56 км/ч</b><br>
+          Кузов: <b>Лёгкий седан</b>
+        </div>
+      </div>
+      <div class="car-card" data-car="niva">
+        <h3>ВАЗ-2121 Нива</h3>
+        <div class="specs">
+          Макс. вперёд: <b>200 км/ч</b><br>
+          Макс. назад: <b>56 км/ч</b><br>
+          Кузов: <b>Высокий внедорожник</b>
+        </div>
+      </div>
+    </div>
+    <button class="btn-play" id="start-btn">ИГРАТЬ</button>
+  </div>
+
+  <!-- Интерфейс -->
+  <div id="hud">
+    <div class="hud-box">
+      <div class="speedometer"><span id="speed-val">0</span> км/ч</div>
+      <div class="rpm-text">Мотор: <span id="rpm-val">900</span> об/мин</div>
+    </div>
+    <div class="hud-controls">
+      <button class="hud-btn active" data-cam="follow">🎥 Снаружи</button>
+      <button class="hud-btn" data-cam="hood">🚘 Капот</button>
+      <button class="hud-btn" data-cam="cabin">💺 Салон</button>
+      <button class="hud-btn" id="slowmo-btn">⏱️ Замедление</button>
+      <button class="hud-btn repair" id="repair-btn">🔧 Ремонт (R)</button>
+    </div>
+  </div>
+
+  <!-- Педали -->
+  <div id="pedals">
+    <div class="pedal-group">
+      <button class="pedal" id="btn-brake">ТОРМОЗ<br><small>[S / ↓]</small></button>
+    </div>
+    <div class="hint-bar">🕷️ Тяни машину мышью/пальцем за «паутинку» • Полигон: лежачие полицейские и стена</div>
+    <div class="pedal-group">
+      <button class="pedal" id="btn-gas">ГАЗ<br><small>[W / ↑]</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = canvas.parentElement.clientWidth;
+  canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Состояние игры
+let selectedCar = 'priora';
+let cameraMode = 'follow';
+let slowMo = false;
+let keys = { gas: false, brake: false };
+let speedKmh = 0;
+let rpm = 900;
+let wheelAngle = 0;
+
+// Физика мягких тел (узлы и балки)
+let nodes = [];
+let beams = [];
+let glassPanels = [];
+let shards = [];
+let grabNode = null;
+let pointer = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+
+const GROUND_Y = 420;
+const WALL_X = 3600;
+const BUMPS =;
+
+function buildCar(type) {
+  nodes = [];
+  beams = [];
+  glassPanels = [];
+  shards = [];
+  speedKmh = 0;
+  rpm = 900;
+
+  const startX = 220;
+  const isNiva = type === 'niva';
+  const hBody = isNiva ? 48 : 40;
+  const hRoof = isNiva ? 46 : 38;
+
+  // Узлы кузова: 0-зад низ, 1-центр низ, 2-перед низ, 3-зад верх, 4-стойка зад, 5-стойка перед, 6-капот перед, 7-крыша зад, 8-крыша перед, 9-мотор
+  const pts = [
+    { x: startX - 95, y: GROUND_Y - 26, mass: 1.4 }, // 0 задний бампер низ
+    { x: startX,      y: GROUND_Y - 26, mass: 1.6 }, // 1 днище центр
+    { x: startX + 95, y: GROUND_Y - 26, mass: 1.4 }, // 2 передний бампер низ
+    { x: startX - 95, y: GROUND_Y - 26 - hBody, mass: 1.2 }, // 3 багажник/зад
+    { x: startX - 45, y: GROUND_Y - 26 - hBody, mass: 1.3 }, // 4 основание заднего стекла
+    { x: startX + 38, y: GROUND_Y - 26 - hBody, mass: 1.3 }, // 5 основание лобового
+    { x: startX + 98, y: GROUND_Y - 24 - hBody * 0.85, mass: 1.2 }, // 6 край капота
+    { x: startX - 35, y: GROUND_Y - 26 - hBody - hRoof, mass: 1.1 }, // 7 крыша зад
+    { x: startX + 22, y: GROUND_Y - 26 - hBody - hRoof, mass: 1.1 }, // 8 крыша перед
+    { x: startX + 68, y: GROUND_Y - 38, mass: 2.2 }  // 9 блок двигателя (закреплен внутри)
+  ];
+
+  pts.forEach(p => nodes.push({ ...p, oldX: p.x, oldY: p.y }));
+
+  function addBeam(a, b, stiff = 0.85, plastic = true) {
+    const dx = nodes[b].x - nodes[a].x;
+    const dy = nodes[b].y - nodes[a].y;
+    beams.push({ a, b, len: Math.hypot(dx, dy), origLen: Math.hypot(dx, dy), stiff, plastic });
+  }
+
+  // Каркас кузова
+  addBeam(0, 1, 0.92); addBeam(1, 2, 0.92);
+  addBeam(3, 4, 0.90); addBeam(4, 5, 0.95); addBeam(5, 6, 0.85);
+  addBeam(0, 3, 0.88); addBeam(1, 4, 0.92); addBeam(1, 5, 0.92); addBeam(2, 6, 0.82);
+  // Диагонали жесткости
+  addBeam(0, 4, 0.85); addBeam(3, 1, 0.85);
+  addBeam(1, 6, 0.80); addBeam(2, 5, 0.80);
+  addBeam(0, 2, 0.85);
+  // Крыша и стойки
+  addBeam(4, 7, 0.82); addBeam(7, 8, 0.90); addBeam(8, 5, 0.82);
+  addBeam(4, 8, 0.72); addBeam(7, 5, 0.72);
+  addBeam(3, 7, 0.65); addBeam(8, 6, 0.60);
+  // Крепление мотора (9) в подкапотном отсеке
+  addBeam(9, 1, 0.95, false); addBeam(9, 2, 0.90, false);
+  addBeam(9, 5, 0.95, false); addBeam(9, 6, 0.88, false);
+
+  // Стёкла (лобовое и заднее)
+  glassPanels = [
+    { a: 5, b: 8, broken: false, name: 'front' },
+    { a: 4, b: 7, broken: false, name: 'rear' }
+  ];
+}
+
+buildCar(selectedCar);
+
+// Управление UI
